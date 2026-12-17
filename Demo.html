@@ -1,0 +1,366 @@
+ow">
+        <input type="checkbox" id="passUpper" checked>
+        <label for="passUpper">Uppercase (A-Z)</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="passLower" checked>
+        <label for="passLower">Lowercase (a-z)</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="passNumbers" checked>
+        <label for="passNumbers">Numbers (0-9)</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="passSymbols" checked>
+        <label for="passSymbols">Symbols (!@#$)</label>
+      </div>
+
+      <button class="btn" onclick="generatePassword()">Generate Password</button>
+      <button class="btn secondary" onclick="copyPassword()">Copy</button>
+      <div class="result" id="passwordResult">Your password will appear here.</div>
+      <p class="small">Tip: Custom text is included in the generated password. Avoid using personal information in important passwords.</p>
+    </div>
+
+    <div class="card tool-card">
+      <h3>⌨️ Typing Speed Test</h3>
+      <p id="typingSample">The quick brown fox jumps over the lazy dog.</p>
+      <textarea class="field" id="typingInput" rows="3" placeholder="Start typing the sentence here..." oninput="typingCheck()"></textarea>
+      <p id="typingResult" class="result">Start typing to see your progress.</p>
+      <button class="btn secondary" onclick="resetTyping()">Reset Test</button>
+    </div>
+  </div>
+</section>
+
+<section id="guides">
+  <h2 class="section-title">📚 Guides & Updates</h2>
+  <p class="section-sub">Helpful gaming guides and latest updates.</p>
+  <div class="grid">
+    <article class="card">
+      <div class="emoji">🚀</div>
+      <h3>Roblox Beginner Guide</h3>
+      <p>Learn the basics of exploring Roblox.</p>
+    </article>
+    <article class="card">
+      <div class="emoji">💡</div>
+      <h3>Gaming Tips</h3>
+      <p>Simple tips to improve your gaming experience.</p>
+    </article>
+    <article class="card">
+      <div class="emoji">📰</div>
+      <h3>Gaming Updates</h3>
+      <p>Check back for new gaming updates and guides.</p>
+    </article>
+  </div>
+</section>
+
+<section id="deals">
+  <h2 class="section-title">🎁 Gaming Deals</h2>
+  <p class="section-sub">A place for useful gaming offers and deals.</p>
+  <div class="card">
+    <h3>Deals & Offers Coming Soon</h3>
+    <p>We will add verified gaming offers here. Always check offer details before using any deal.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <strong>AASHOO HUB</strong>
+  <p>Gaming • Quizzes • Free Online Tools</p>
+  <p>Made for gamers. © <span id="year"></span> Aashoo Hub.</p>
+</footer>
+
+<script>
+function toggleMenu(){
+  document.getElementById("nav").classList.toggle("open");
+}
+function closeMenu(){
+  document.getElementById("nav").classList.remove("open");
+}
+
+// WORD COUNTER
+function countWords(){
+  const text=document.getElementById("wordInput").value;
+  const trimmed=text.trim();
+  const words=trimmed ? trimmed.split(/\s+/).length : 0;
+  document.getElementById("wordResult").textContent =
+    "Words: "+words+" | Characters: "+text.length;
+}
+
+// AGE CALCULATOR
+function calculateAge(){
+  const value=document.getElementById("birthDate").value;
+  const output=document.getElementById("ageResult");
+  if(!value){output.textContent="Please select your date of birth.";return;}
+
+  const birth=new Date(value+"T00:00:00");
+  const today=new Date();
+  if(Number.isNaN(birth.getTime()) || birth>today){
+    output.textContent="Please select a valid date.";
+    return;
+  }
+
+  let years=today.getFullYear()-birth.getFullYear();
+  let months=today.getMonth()-birth.getMonth();
+  let days=today.getDate()-birth.getDate();
+
+  if(days<0){
+    months--;
+    const previousMonthDays=new Date(today.getFullYear(),today.getMonth(),0).getDate();
+    days+=previousMonthDays;
+  }
+  if(months<0){years--;months+=12;}
+
+  output.textContent=years+" years, "+months+" months, "+days+" days";
+}
+
+// PERCENTAGE CALCULATOR
+function calculatePercentage(){
+  const value=document.getElementById("percentValue").value;
+  const total=document.getElementById("totalValue").value;
+  const output=document.getElementById("percentResult");
+
+  if(value==="" || total===""){
+    output.textContent="Please enter both values.";
+    return;
+  }
+  if(Number(total)===0){
+    output.textContent="Total cannot be zero.";
+    return;
+  }
+  const result=(Number(value)/Number(total))*100;
+  output.textContent="Percentage: "+result.toFixed(2)+"%";
+}
+
+// PASSWORD GENERATOR
+function randomIndex(max){
+  if(window.crypto && window.crypto.getRandomValues){
+    const array=new Uint32Array(1);
+    const limit=Math.floor(4294967296/max)*max;
+    let number;
+    do{
+      window.crypto.getRandomValues(array);
+      number=array[0];
+    }while(number>=limit);
+    return number%max;
+  }
+  return Math.floor(Math.random()*max);
+}
+
+let generatedPassword="";
+
+function generatePassword(){
+  const length=Number(document.getElementById("passLength").value);
+  const custom=document.getElementById("customText").value;
+  const output=document.getElementById("passwordResult");
+
+  if(!Number.isInteger(length) || length<4 || length>40){
+    output.textContent="Password length must be between 4 and 40.";
+    return;
+  }
+
+  let chars="";
+  if(document.getElementById("passUpper").checked) chars+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if(document.getElementById("passLower").checked) chars+="abcdefghijklmnopqrstuvwxyz";
+  if(document.getElementById("passNumbers").checked) chars+="0123456789";
+  if(document.getElementById("passSymbols").checked) chars+="!@#$%^&*()-_=+";
+
+  if(!chars){
+    output.textContent="Please select at least one character option.";
+    return;
+  }
+
+  // Keep custom text inside the requested password length.
+  const prefix=custom.slice(0,length);
+  let password=prefix;
+
+  while(password.length<length){
+    password+=chars[randomIndex(chars.length)];
+  }
+
+  // Shuffle the generated characters so the custom text is not always first.
+  const arr=password.split("");
+  for(let i=arr.length-1;i>0;i--){
+    const j=randomIndex(i+1);
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+
+  generatedPassword=arr.join("");
+  output.textContent=generatedPassword;
+}
+
+async function copyPassword(){
+  if(!generatedPassword){
+    alert("Please generate a password first.");
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(generatedPassword);
+    alert("Password copied!");
+  }catch(error){
+    const temp=document.createElement("textarea");
+    temp.value=generatedPassword;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    temp.remove();
+    alert("Password copied!");
+  }
+}
+
+// TYPING SPEED TEST
+const typingSentence="The quick brown fox jumps over the lazy dog.";
+let typingStarted=false;
+let typingStartTime=0;
+
+function typingCheck(){
+  const input=document.getElementById("typingInput").value;
+  const output=document.getElementById("typingResult");
+
+  if(!typingStarted && input.length>0){
+    typingStarted=true;
+    typingStartTime=Date.now();
+  }
+
+  if(!typingStarted){
+    output.textContent="Start typing to see your progress.";
+    return;
+  }
+
+  const seconds=Math.max(1,(Date.now()-typingStartTime)/1000);
+  const words=input.trim()?input.trim().split(/\s+/).length:0;
+  const wpm=Math.round((words/seconds)*60);
+  const correct=input===typingSentence;
+
+  output.textContent=correct
+    ?"Completed! Approx. speed: "+wpm+" WPM"
+    :"Speed: "+wpm+" WPM | Characters: "+input.length+"/"+typingSentence.length;
+}
+
+function resetTyping(){
+  document.getElementById("typingInput").value="";
+  document.getElementById("typingResult").textContent="Start typing to see your progress.";
+  typingStarted=false;
+  typingStartTime=0;
+}
+
+// ROBLOX KNOWLEDGE QUIZ
+const quizQuestions=[
+  {
+    q:"What is the virtual currency used in Roblox called?",
+    options:["Coins","Robux","Gems","Tokens"],
+    answer:1
+  },
+  {
+    q:"What is the name of the platform where users create Roblox games?",
+    options:["Roblox Studio","Game Maker","Play Studio","Roblox World"],
+    answer:0
+  },
+  {
+    q:"What is a player's character in Roblox commonly called?",
+    options:["Avatar","Hero Card","Sprite","Profile"],
+    answer:0
+  },
+  {
+    q:"What can players use to communicate in supported Roblox experiences?",
+    options:["Chat","Only email","Phone calls","None of these"],
+    answer:0
+  },
+  {
+    q:"What is the name of Roblox's official website?",
+    options:["roblox.com","robloxgame.net","playroblox.org","rblx.in"],
+    answer:0
+  }
+];
+
+let currentQuestion=0;
+let quizScore=0;
+let answerLocked=false;
+
+function startQuiz(){
+  currentQuestion=0;
+  quizScore=0;
+  answerLocked=false;
+  document.getElementById("quizIntro").classList.add("hidden");
+  document.getElementById("quizResult").classList.add("hidden");
+  document.getElementById("quizGame").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion(){
+  answerLocked=false;
+  const question=quizQuestions[currentQuestion];
+  document.getElementById("quizProgress").textContent=
+    "Question "+(currentQuestion+1)+" of "+quizQuestions.length;
+  document.getElementById("questionText").textContent=question.q;
+  document.getElementById("quizFeedback").textContent="";
+  document.getElementById("nextBtn").textContent=
+    currentQuestion===quizQuestions.length-1?"Finish Quiz":"Next Question";
+
+  const area=document.getElementById("optionsArea");
+  area.innerHTML="";
+
+  question.options.forEach((option,index)=>{
+    const label=document.createElement("label");
+    label.className="quiz-option";
+
+    const radio=document.createElement("input");
+    radio.type="radio";
+    radio.name="quizAnswer";
+    radio.value=index;
+
+    const span=document.createElement("span");
+    span.textContent=option;
+
+    label.appendChild(radio);
+    label.appendChild(span);
+    area.appendChild(label);
+  });
+}
+
+function nextQuestion(){
+  if(answerLocked){
+    currentQuestion++;
+    if(currentQuestion<quizQuestions.length){
+      showQuestion();
+    }else{
+      finishQuiz();
+    }
+    return;
+  }
+
+  const selected=document.querySelector('input[name="quizAnswer"]:checked');
+  if(!selected){
+    document.getElementById("quizFeedback").textContent="Please select an answer.";
+    return;
+  }
+
+  const chosen=Number(selected.value);
+  const correct=quizQuestions[currentQuestion].answer;
+  answerLocked=true;
+
+  if(chosen===correct){
+    quizScore++;
+    document.getElementById("quizFeedback").textContent="Correct answer! ✓";
+    document.getElementById("quizFeedback").style.color="#86efac";
+  }else{
+    document.getElementById("quizFeedback").textContent=
+      "Wrong answer. Correct answer: "+quizQuestions[currentQuestion].options[correct];
+    document.getElementById("quizFeedback").style.color="#fca5a5";
+  }
+
+  document.getElementById("nextBtn").textContent=
+    currentQuestion===quizQuestions.length-1?"See Result":"Continue";
+}
+
+function finishQuiz(){
+  document.getElementById("quizGame").classList.add("hidden");
+  document.getElementById("quizResult").classList.remove("hidden");
+  document.getElementById("scoreText").textContent=
+    "Your score: "+quizScore+" / "+quizQuestions.length;
+}
+
+document.getElementById("year").textContent=new Date().getFullYear();
+</script>
+
+</body>
+</html>
